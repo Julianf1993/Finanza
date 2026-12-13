@@ -1718,7 +1718,7 @@
         appId: "1:614288997725:android:196e7bfa85b7d5fffb7cb4"
       };
       const FIRESTORE_DATABASE_ID = "ai-studio-android-finanzas-7fd30b20-7420-4b77-b3fe-c6d780ff8d7e";
-      const GEMINI_MODEL = "gemini-2.5-flash";
+      const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
       const MONTH_SUGGESTIONS = [
         'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -3941,7 +3941,7 @@
       }
 
       // =========================================================
-      // TAB 3: PAYSLIPS, AI ASSISTANT (GEMINI 2.5 FLASH) & IRPF
+      // TAB 3: PAYSLIPS, AI ASSISTANT (GEMINI 3.5 FLASH-LITE) & IRPF
       // =========================================================
       function renderPayslipsTab() {
         const container = document.getElementById('tab-nominas');
@@ -3952,14 +3952,14 @@
 
         container.innerHTML = `
           <div class="payslips-container">
-            <!-- AI ASSISTANT PANEL (GEMINI 2.5 FLASH) -->
+            <!-- AI ASSISTANT PANEL (GEMINI 3.5 FLASH-LITE) -->
             <div class="card ai-assistant-card">
               <div class="card-header ai-header-bar">
                 <div>
                   <div class="card-header-title">Asistente IA de Nóminas e IRPF</div>
                   <div class="card-header-sub">Extracción de conceptos y auditoría frente a tramos de España</div>
                 </div>
-                <span class="pill-badge badge-primary">Gemini 2.5 Flash</span>
+                <span class="pill-badge badge-primary">Gemini 3.5 Flash-Lite</span>
               </div>
               <div class="card-body">
                 <div class="ai-key-box">
@@ -4019,7 +4019,7 @@
                   <div class="alert-box alert-info">
                     <div style="display:flex;align-items:center;gap:10px;font-weight:600">
                       <span class="spinner"></span>
-                      <span>Consultando a Gemini 2.5 Flash para auditar tus nóminas frente al IRPF español...</span>
+                      <span>Consultando a Gemini 3.5 Flash-Lite para auditar tus nóminas frente al IRPF español...</span>
                     </div>
                   </div>
                 ` : ''}
@@ -4381,7 +4381,7 @@
 
         document.getElementById('btn-upload-payslip').onclick = () => {
           if (!(customization.geminiApiKey || '').trim()) {
-            showToast('Introduce tu clave de Google AI Studio arriba para analizar PDF o fotos con Gemini 2.5 Flash');
+            showToast('Introduce tu clave de Google AI Studio arriba para analizar PDF o fotos con Gemini 3.5 Flash-Lite');
             document.getElementById('tab3-gemini-key')?.focus();
             return;
           }
@@ -5112,7 +5112,7 @@ Devuelve EXCLUSIVAMENTE un JSON válido (sin texto adicional ni markdown) con la
 
                 <!-- GEMINI API KEY -->
                 <div class="field-group">
-                  <div class="field-label" style="color:var(--text-main);font-size:0.86rem">Inteligencia Artificial (Gemini 2.5 Flash)</div>
+                  <div class="field-label" style="color:var(--text-main);font-size:0.86rem">Inteligencia Artificial (Gemini 3.5 Flash-Lite)</div>
                   <div style="font-size:0.78rem;color:var(--text-muted)">Guarda tu API Key gratuita de Google AI Studio localmente en tu navegador para analizar nóminas, auditar el IRPF y actualizar tramos con búsqueda de Google.</div>
                   <div style="display:flex;gap:8px">
                     <input class="input" id="gemini-key-input" type="password" placeholder="AIza..." value="${esc(customization.geminiApiKey || '')}" style="flex:1" />
