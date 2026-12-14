@@ -1677,15 +1677,6 @@
               Ajustes y personalización
             </button>
             <div class="dropdown-divider"></div>
-            <button class="dropdown-item" data-menu="save-base">
-              <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm-1 9h-3v3h-2v-3H8v-2h3V7h2v3h3v2z"/></svg>
-              Guardar como mi base
-            </button>
-            <button class="dropdown-item" data-menu="load-base">
-              <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm-2 10-4-4 1.41-1.41L14 9.17l4.59-4.58L20 6l-5 7z"/></svg>
-              Cargar mi base
-            </button>
-            <div class="dropdown-divider"></div>
             <button class="dropdown-item" data-menu="export-json">
               <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
               Exportar copia JSON
@@ -1694,10 +1685,10 @@
               <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></svg>
               Importar copia JSON
             </button>
-            <div class="dropdown-divider"></div>
-            <button class="dropdown-item danger" data-menu="restore-orig">
-              <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
-              Restaurar valores originales
+            <div class="dropdown-divider hidden" id="menu-signout-divider"></div>
+            <button class="dropdown-item danger hidden" data-menu="sign-out" id="menu-sign-out">
+              <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+              Cerrar sesión
             </button>
           </div>
         </div>
@@ -2547,7 +2538,12 @@
         const householdBtn = document.getElementById('btn-household-space');
         const householdLbl = document.getElementById('household-btn-label');
         const subtitle = document.getElementById('brand-subtitle');
+        const signOutItem = document.getElementById('menu-sign-out');
+        const signOutDivider = document.getElementById('menu-signout-divider');
         if (!pill || !label || !slot) return;
+
+        if (signOutItem) signOutItem.classList.toggle('hidden', !cloudState.user);
+        if (signOutDivider) signOutDivider.classList.toggle('hidden', !cloudState.user);
 
         pill.classList.remove('synced', 'syncing', 'error');
         if (!cloudState.user) {
@@ -2607,12 +2603,8 @@
             <div class="user-chip" title="${esc(cloudState.user.email || displayName)}">
               <div class="user-avatar">${avatarHtml}</div>
               <span class="user-name">${esc(displayName)}</span>
-              <button class="btn-signout-mini" id="btn-google-signout" type="button" title="Cerrar sesión">
-                <svg class="ico" style="width:15px;height:15px" viewBox="0 0 24 24" fill="currentColor"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
-              </button>
             </div>
           `;
-          document.getElementById('btn-google-signout').onclick = handleGoogleSignOut;
         }
       }
 
@@ -4328,7 +4320,6 @@
         const rec = calculateIrpfRecommendation(payslips, uiPrefs.payersMode, uiPrefs.annualPeriodsOverride, taxRules);
         const isAnalyzing = payslipAnalysisState.status === 'analyzing';
         const isAuditing = aiAuditState.status === 'loading';
-        const hasKey = Boolean((customization.geminiApiKey || '').trim());
 
         container.innerHTML = `
           <div class="payslips-container">
@@ -4342,26 +4333,6 @@
                 <span class="pill-badge badge-primary">Gemini 3.5 Flash-Lite</span>
               </div>
               <div class="card-body">
-                <div class="ai-key-box">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-                    <span style="font-size:0.78rem;font-weight:700;color:var(--text-main)">
-                      Clave gratuita de Google AI Studio (guardada solo en tu navegador)
-                    </span>
-                    <span class="pill-badge ${hasKey ? 'badge-emerald' : 'badge-violet'}" style="font-size:0.7rem">
-                      ${hasKey ? 'API Key activa' : 'Pendiente de clave'}
-                    </span>
-                  </div>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap">
-                    <input class="input" id="tab3-gemini-key" type="${showGeminiKeyPlain ? 'text' : 'password'}" placeholder="Pega aquí tu API Key de Google AI Studio (AIza...)" value="${esc(customization.geminiApiKey || '')}" style="flex:1;min-width:200px" />
-                    <button class="btn" id="btn-toggle-key-vis" type="button" title="Mostrar u ocultar clave" style="padding:0.45rem 0.7rem">${showGeminiKeyPlain ? 'Ocultar' : 'Ver'}</button>
-                    <button class="btn btn-primary" id="btn-tab3-save-key" type="button">Guardar clave</button>
-                  </div>
-                  <div style="font-size:0.74rem;color:var(--text-muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
-                    <span>Tu clave nunca se incluye en el código ni se envía a terceros.</span>
-                    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:700;text-decoration:none">Obtener clave gratis ↗</a>
-                  </div>
-                </div>
-
                 <div class="btn-row">
                   <button class="btn btn-primary" id="btn-upload-payslip" ${(isAnalyzing || isAuditing) ? 'disabled' : ''}>
                     <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11zM8 15.01l1.41 1.41L11 14.84V19h2v-4.16l1.59 1.59L16 15.01 12.01 11z"/></svg>
@@ -4370,10 +4341,6 @@
                   <button class="btn btn-violet-outline" id="btn-ai-audit-saved" ${(isAnalyzing || isAuditing || payslips.length === 0) ? 'disabled' : ''}>
                     <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
                     ${isAuditing ? 'Auditando...' : 'Auditar nóminas guardadas'}
-                  </button>
-                  <button class="btn btn-emerald-outline" id="btn-add-payslip-manual" ${(isAnalyzing || isAuditing) ? 'disabled' : ''}>
-                    <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-                    Añadir manualmente
                   </button>
                 </div>
 
@@ -4436,7 +4403,7 @@
               </div>
               <div class="card-body ${uiPrefs.payslipsExpanded ? '' : 'hidden'}">
                 ${payslips.length === 0 ? `
-                  <div class="empty-box">Aún no has registrado ninguna nómina. Cuantas más nóminas del año añadas, más exacto será el cálculo de IRPF.</div>
+                  <div class="empty-box">Aún no has subido ninguna nómina. Cuantas más nóminas del año añadas, más exacto será el cálculo de IRPF.</div>
                 ` : payslips.map((p, idx) => {
                   const hasBreakdown = Boolean(payslipBreakdowns[p.id]);
                   return `
@@ -4475,7 +4442,7 @@
                 <div class="card-body">
                   <div style="font-weight:700;font-size:1rem">IRPF recomendado para la Renta</div>
                   <p style="font-size:0.84rem;color:var(--text-muted)">
-                    Cuando subas o registres tus nóminas arriba, aquí verás el porcentaje de IRPF recomendado para evitar sorpresas o no tener que pagar de más al hacer la Declaración de la Renta.
+                    Cuando subas tus nóminas arriba, aquí verás el porcentaje de IRPF recomendado para evitar sorpresas o no tener que pagar de más al hacer la Declaración de la Renta.
                   </p>
                   ${buildLegislationPanelHtml(false)}
                 </div>
@@ -4525,9 +4492,15 @@
 
         return `
           <div class="ai-verdict-banner ${st}">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-              <strong style="font-size:0.9rem;color:${badgeColor}">${badgeTitle}</strong>
-              <span class="pill-badge badge-primary tabular">Óptimo empresa: ${formatPercent(rep.recommendedIrpfRate)}%</span>
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap">
+              <strong style="font-size:0.9rem;color:${badgeColor};flex:1;min-width:180px">${badgeTitle}</strong>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                <span class="pill-badge badge-primary tabular">Óptimo empresa: ${formatPercent(rep.recommendedIrpfRate)}%</span>
+                <button class="btn" id="btn-clear-ai-audit" type="button" title="Eliminar auditoría" style="min-height:30px;padding:0.2rem 0.55rem;font-size:0.74rem;color:var(--text-muted)">
+                  <svg class="ico" style="width:14px;height:14px" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                  Eliminar
+                </button>
+              </div>
             </div>
             <div style="font-size:0.83rem;line-height:1.45">${esc(rep.auditSummary)}</div>
             ${rep.bracketExplanation ? `<div style="font-size:0.78rem;color:var(--text-muted);line-height:1.4">${esc(rep.bracketExplanation)}</div>` : ''}
@@ -4620,9 +4593,8 @@
             <div>
               <div class="ledger-line-label" style="font-size:0.75rem;margin-bottom:6px">Pagas anuales estimadas</div>
               <div class="dark-pill-group">
-                <button class="dark-pill ${uiPrefs.annualPeriodsOverride === null ? 'active' : ''}" data-periods="auto">Auto (${rec.annualPeriodsUsed})</button>
-                <button class="dark-pill ${uiPrefs.annualPeriodsOverride === 12 ? 'active' : ''}" data-periods="12">12 pagas</button>
-                <button class="dark-pill ${uiPrefs.annualPeriodsOverride === 14 ? 'active' : ''}" data-periods="14">14 pagas</button>
+                <button class="dark-pill ${(uiPrefs.annualPeriodsOverride ?? (rec.annualPeriodsUsed === 14 ? 14 : 12)) === 12 ? 'active' : ''}" data-periods="12">12 pagas</button>
+                <button class="dark-pill ${(uiPrefs.annualPeriodsOverride ?? (rec.annualPeriodsUsed === 14 ? 14 : 12)) === 14 ? 'active' : ''}" data-periods="14">14 pagas</button>
               </div>
             </div>
 
@@ -4746,30 +4718,15 @@
       }
 
       function bindPayslipsEvents(rec) {
-        document.getElementById('btn-toggle-key-vis').onclick = () => {
-          showGeminiKeyPlain = !showGeminiKeyPlain;
-          renderPayslipsTab();
-        };
-
-        document.getElementById('btn-tab3-save-key').onclick = () => {
-          const val = (document.getElementById('tab3-gemini-key').value || '').trim();
-          customization.geminiApiKey = val;
-          saveCustomization();
-          renderPayslipsTab();
-          showToast(val ? 'API Key de Gemini guardada localmente en tu navegador' : 'API Key eliminada');
-        };
-
         document.getElementById('btn-upload-payslip').onclick = () => {
           if (!(customization.geminiApiKey || '').trim()) {
-            showToast('Introduce tu clave de Google AI Studio arriba para analizar PDF o fotos con Gemini 3.5 Flash-Lite');
-            document.getElementById('tab3-gemini-key')?.focus();
+            showToast('Configura tu API Key de Google AI Studio en Ajustes y personalización (menú ⋮)');
             return;
           }
           document.getElementById('payslip-file-input').click();
         };
 
         document.getElementById('btn-ai-audit-saved').onclick = runAiAuditOnSavedPayslips;
-        document.getElementById('btn-add-payslip-manual').onclick = openAddPayslipManualModal;
 
         const dismissAnalysisErr = document.getElementById('btn-dismiss-analysis-err');
         if (dismissAnalysisErr) {
@@ -4785,6 +4742,16 @@
             aiAuditState.status = 'idle';
             aiAuditState.error = '';
             renderPayslipsTab();
+          };
+        }
+
+        const clearAuditBtn = document.getElementById('btn-clear-ai-audit');
+        if (clearAuditBtn) {
+          clearAuditBtn.onclick = () => {
+            aiAuditState = { status: 'idle', error: '', report: null };
+            saveAiAuditReport(null);
+            renderPayslipsTab();
+            showToast('Auditoría eliminada');
           };
         }
 
@@ -4861,8 +4828,7 @@
 
         document.querySelectorAll('[data-periods]').forEach(btn => {
           btn.onclick = () => {
-            const val = btn.dataset.periods;
-            uiPrefs.annualPeriodsOverride = val === 'auto' ? null : Number(val);
+            uiPrefs.annualPeriodsOverride = Number(btn.dataset.periods) === 14 ? 14 : 12;
             saveUiPrefs();
             renderPayslipsTab();
           };
@@ -4918,86 +4884,6 @@
         }
       }
 
-      function openAddPayslipManualModal() {
-        const root = document.getElementById('modal-root');
-        root.innerHTML = `
-          <div class="modal-backdrop" id="m-backdrop">
-            <div class="modal-card">
-              <div class="modal-title">Registrar nómina manualmente</div>
-              <div class="field-group">
-                <label class="field-label">Periodo (Mes y año)</label>
-                <input class="input" id="mp-period" type="text" maxlength="80" placeholder="Ej. Marzo 2026" value="Nómina actual" />
-              </div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-                <div class="field-group">
-                  <label class="field-label">Salario Bruto (€)</label>
-                  <input class="input tabular" id="mp-gross" type="number" step="0.01" min="0" value="2500" />
-                </div>
-                <div class="field-group">
-                  <label class="field-label">IRPF aplicado (%)</label>
-                  <input class="input tabular" id="mp-irpf-pct" type="number" step="0.01" min="0" max="100" value="18" />
-                </div>
-              </div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-                <div class="field-group">
-                  <label class="field-label">Seguridad Social (€)</label>
-                  <input class="input tabular" id="mp-ss" type="number" step="0.01" min="0" value="160" />
-                </div>
-                <div class="field-group">
-                  <label class="field-label">Pagas al año</label>
-                  <select class="input" id="mp-periods">
-                    <option value="12">12 pagas</option>
-                    <option value="14">14 pagas</option>
-                  </select>
-                </div>
-              </div>
-              <div class="field-group">
-                <label class="field-label">Notas (opcional)</label>
-                <input class="input" id="mp-notes" type="text" maxlength="200" placeholder="Ej. Pagas prorrateadas" />
-              </div>
-              <div class="modal-actions">
-                <button class="btn btn-ghost" id="m-cancel">Cancelar</button>
-                <button class="btn btn-emerald" id="m-ok">Guardar nómina</button>
-              </div>
-            </div>
-          </div>
-        `;
-        document.getElementById('m-cancel').onclick = closeModal;
-        document.getElementById('m-backdrop').onclick = e => { if (e.target.id === 'm-backdrop') closeModal(); };
-        document.getElementById('m-ok').onclick = () => {
-          const periodLabel = (document.getElementById('mp-period').value || '').trim() || 'Nómina';
-          const gross = clamp(parseNum(document.getElementById('mp-gross').value), 0, 1e6);
-          const irpfPct = clamp(parseNum(document.getElementById('mp-irpf-pct').value), 0, 100);
-          const ss = clamp(parseNum(document.getElementById('mp-ss').value), 0, 1e6);
-          const periods = Number(document.getElementById('mp-periods').value) === 14 ? 14 : 12;
-          const notes = (document.getElementById('mp-notes').value || '').trim();
-          const irpfAmt = round2(gross * (irpfPct / 100));
-          const net = Math.max(0, round2(gross - irpfAmt - ss));
-
-          const newRec = {
-            id: uid('pay'),
-            fileName: 'Registro manual',
-            periodLabel,
-            grossSalary: gross,
-            irpfRateApplied: irpfPct,
-            irpfWithheldAmount: irpfAmt,
-            socialSecurityAmount: ss,
-            netSalary: net,
-            payPeriodsPerYear: periods,
-            notes,
-            createdAtMillis: Date.now()
-          };
-          payslips.unshift(newRec);
-          uiPrefs.payslipsExpanded = true;
-          savePayslips();
-          savePayslipToCloud(newRec);
-          saveUiPrefs();
-          closeModal();
-          renderPayslipsTab();
-          showToast('Nómina guardada');
-        };
-      }
-
       async function analyzePayslipFilesWithGemini(fileList) {
         const apiKey = (customization.geminiApiKey || '').trim();
         if (!apiKey) {
@@ -5005,7 +4891,7 @@
             status: 'error',
             completed: 0,
             total: 0,
-            error: 'Introduce tu API Key gratuita de Google AI Studio en el panel del Asistente IA para analizar PDF o fotos.'
+            error: 'Configura tu API Key gratuita de Google AI Studio en Ajustes y personalización (menú ⋮) para analizar PDF o fotos.'
           };
           renderPayslipsTab();
           return;
@@ -5161,13 +5047,13 @@ Devuelve EXCLUSIVAMENTE un objeto JSON válido con estos campos exactos:
         const apiKey = (customization.geminiApiKey || '').trim();
         if (!apiKey) {
           aiAuditState.status = 'error';
-          aiAuditState.error = 'Introduce tu API Key gratuita de Google AI Studio arriba para auditar tus nóminas con IA.';
+          aiAuditState.error = 'Configura tu API Key gratuita de Google AI Studio en Ajustes y personalización (menú ⋮) para auditar tus nóminas con IA.';
           renderPayslipsTab();
           return;
         }
         if (!payslips.length) {
           aiAuditState.status = 'error';
-          aiAuditState.error = 'Registra o sube al menos una nómina antes de auditar.';
+          aiAuditState.error = 'Sube al menos una nómina antes de auditar.';
           renderPayslipsTab();
           return;
         }
@@ -5254,7 +5140,7 @@ Devuelve EXCLUSIVAMENTE JSON válido con:
         if (!apiKey) {
           legislationSyncState = {
             status: 'error',
-            error: 'Introduce tu API Key gratuita de Google AI Studio arriba o en Ajustes para consultar la normativa IRPF con búsqueda de Google.'
+            error: 'Configura tu API Key gratuita de Google AI Studio en Ajustes y personalización (menú ⋮) para consultar la normativa IRPF con búsqueda de Google.'
           };
           renderPayslipsTab();
           return;
@@ -5492,11 +5378,21 @@ Devuelve EXCLUSIVAMENTE un JSON válido (sin texto adicional ni markdown) con la
 
                 <!-- GEMINI API KEY -->
                 <div class="field-group">
-                  <div class="field-label" style="color:var(--text-main);font-size:0.86rem">Inteligencia Artificial (Gemini 3.5 Flash-Lite)</div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                    <div class="field-label" style="color:var(--text-main);font-size:0.86rem">Inteligencia Artificial (Gemini 3.5 Flash-Lite)</div>
+                    <span class="pill-badge ${(customization.geminiApiKey || '').trim() ? 'badge-emerald' : 'badge-violet'}" style="font-size:0.7rem">
+                      ${(customization.geminiApiKey || '').trim() ? 'API Key activa' : 'Pendiente de clave'}
+                    </span>
+                  </div>
                   <div style="font-size:0.78rem;color:var(--text-muted)">Guarda tu API Key gratuita de Google AI Studio localmente en tu navegador para analizar nóminas, auditar el IRPF y actualizar tramos con búsqueda de Google.</div>
-                  <div style="display:flex;gap:8px">
-                    <input class="input" id="gemini-key-input" type="password" placeholder="AIza..." value="${esc(customization.geminiApiKey || '')}" style="flex:1" />
-                    <button class="btn btn-primary" id="btn-save-gemini-key">Guardar</button>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <input class="input" id="gemini-key-input" type="${showGeminiKeyPlain ? 'text' : 'password'}" placeholder="Pega aquí tu API Key (AIza...)" value="${esc(customization.geminiApiKey || '')}" style="flex:1;min-width:180px" />
+                    <button class="btn" id="btn-sheet-toggle-key-vis" type="button" title="Mostrar u ocultar clave" style="padding:0.45rem 0.7rem">${showGeminiKeyPlain ? 'Ocultar' : 'Ver'}</button>
+                    <button class="btn btn-primary" id="btn-save-gemini-key" type="button">Guardar</button>
+                  </div>
+                  <div style="font-size:0.74rem;color:var(--text-muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                    <span>Solo se guarda en tu navegador.</span>
+                    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:700;text-decoration:none">Obtener clave gratis ↗</a>
                   </div>
                 </div>
 
@@ -5636,10 +5532,19 @@ Devuelve EXCLUSIVAMENTE un JSON válido (sin texto adicional ni markdown) con la
             showToast('Icono desde URL aplicado');
           };
 
+          document.getElementById('btn-sheet-toggle-key-vis').onclick = () => {
+            showGeminiKeyPlain = !showGeminiKeyPlain;
+            const curVal = document.getElementById('gemini-key-input')?.value ?? customization.geminiApiKey;
+            customization.geminiApiKey = curVal;
+            drawSheet();
+          };
+
           document.getElementById('btn-save-gemini-key').onclick = () => {
-            customization.geminiApiKey = document.getElementById('gemini-key-input').value.trim();
+            const val = document.getElementById('gemini-key-input').value.trim();
+            customization.geminiApiKey = val;
             saveCustomization();
-            showToast('API Key de Gemini guardada en localStorage');
+            drawSheet();
+            showToast(val ? 'API Key de Gemini guardada en tu navegador' : 'API Key eliminada');
           };
 
           document.getElementById('sheet-export-json').onclick = exportBackupJson;
@@ -5792,57 +5697,12 @@ Devuelve EXCLUSIVAMENTE un JSON válido (sin texto adicional ni markdown) con la
             const action = item.dataset.menu;
             if (action === 'settings') {
               openCustomizationSheet();
-            } else if (action === 'save-base') {
-              localStorage.setItem(KEYS.BASE, JSON.stringify(financeState));
-              if (cloudState.user) saveConfigToCloud('base', financeState);
-              showToast(cloudState.user ? 'Base guardada localmente y en la nube' : 'Configuración completa guardada como tu base');
-            } else if (action === 'load-base') {
-              showConfirmDialog({
-                title: '¿Cargar tu base guardada?',
-                message: 'Se reemplazarán los datos actuales de sueldo y presupuesto por la base que guardaste. Podrás revertirlo después con Deshacer.',
-                confirmLabel: 'Cargar base',
-                isDestructive: false,
-                onConfirm: async () => {
-                  let baseObj = null;
-                  if (fb.ready && cloudState.user && fb.db) {
-                    try {
-                      const scopeSegs = getCloudScopeSegments(cloudState.user.uid, cloudState.householdCode);
-                      const snap = await fb.fns.getDoc(fb.fns.doc(fb.db, ...scopeSegs, 'financeConfigs', 'base'));
-                      if (snap.exists()) baseObj = snap.data();
-                    } catch (_) {}
-                  }
-                  if (!baseObj) {
-                    const raw = localStorage.getItem(KEYS.BASE) || localStorage.getItem(KEYS.LEGACY_BASE);
-                    if (raw) baseObj = JSON.parse(raw);
-                  }
-                  if (!baseObj) { showToast('Aún no has guardado ninguna base personalizada'); return; }
-                  commitPendingTypingSnapshot();
-                  pushUndoSnapshot(financeState);
-                  financeState = normalizeFinanceState(baseObj);
-                  saveFinanceState(true);
-                  renderActiveTab();
-                  showToast('Base personalizada cargada');
-                }
-              });
             } else if (action === 'export-json') {
               exportBackupJson();
             } else if (action === 'import-json') {
               document.getElementById('json-import-input').click();
-            } else if (action === 'restore-orig') {
-              showConfirmDialog({
-                title: '¿Restaurar valores originales?',
-                message: 'Se restablecerán los devengos, deducciones y presupuestos iniciales de la app. Podrás revertirlo después con Deshacer.',
-                confirmLabel: 'Restaurar',
-                isDestructive: true,
-                onConfirm: () => {
-                  commitPendingTypingSnapshot();
-                  pushUndoSnapshot(financeState);
-                  financeState = originalFinanceState();
-                  saveFinanceState(true);
-                  renderActiveTab();
-                  showToast('Valores originales restaurados');
-                }
-              });
+            } else if (action === 'sign-out') {
+              handleGoogleSignOut();
             }
           };
         });
